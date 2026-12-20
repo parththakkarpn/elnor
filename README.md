@@ -9,6 +9,7 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3f3f46.svg)
 ![100% Local-First](https://img.shields.io/badge/Privacy-100%25%20Local--First-059669.svg)
 [![Download v1.0.0](https://img.shields.io/badge/Download-v1.0.0%20(.dmg%20%7C%20.exe)-0969da.svg)](https://github.com/parththakkarpn/elnor/releases/latest)
+[![User Manual (PDF)](https://img.shields.io/badge/Docs-User%20Manual%20(PDF)-18181b.svg)](docs/Elnor_User_Manual.pdf)
 
 **Elnor** is a local-first desktop messaging forensics and eDiscovery workstation built for investigators, auditors, and legal teams. It ingests multi-custodian **WhatsApp** (Android & iOS `.txt` + media ZIPs) and **Telegram** (`result.json` ZIPs) archives into unified chronological timelines with automatic optical character recognition, multilingual voice translation, an in-app universal document viewer, customizable Relativity-style coding, optional local Gemma AI triage, and court-ready PDF, Relativity RSMF 2.0, and Excel productions—without transmitting case evidence off your machine.
 
@@ -21,7 +22,7 @@ No Python, Node.js, or terminal setup required — download and install directly
 | **macOS** *(Apple Silicon `arm64`)* | `Elnor-1.0.0-arm64.dmg` | 239 MB | **[Download for macOS (.dmg)](https://github.com/parththakkarpn/elnor/releases/download/v1.0.0/Elnor-1.0.0-arm64.dmg)** |
 | **Windows** *(`x64` Guided Setup)* | `Elnor-Setup-1.0.0-x64.exe` | 223 MB | **[Download for Windows (.exe)](https://github.com/parththakkarpn/elnor/releases/download/v1.0.0/Elnor-Setup-1.0.0-x64.exe)** |
 
-All releases & SHA-256 verification digests: **[GitHub Releases (v1.0.0)](https://github.com/parththakkarpn/elnor/releases/latest)**
+All releases & SHA-256 verification digests: **[GitHub Releases (v1.0.0)](https://github.com/parththakkarpn/elnor/releases/latest)** · Documentation: **[Elnor v1.0.0 User Manual (PDF, 15 pages)](docs/Elnor_User_Manual.pdf)**
 
 ![Elnor Monochrome Review Workspace](docs/screenshots/01_workspace_overview.png)
 
@@ -97,7 +98,7 @@ Prebuilt installers bundle Elnor's local forensic engine, OCR, speech transcript
 - **Windows (`x64`):** **[`Elnor-Setup-1.0.0-x64.exe`](https://github.com/parththakkarpn/elnor/releases/download/v1.0.0/Elnor-Setup-1.0.0-x64.exe)** (223 MB) — run the guided setup wizard.
   - SHA-256: `212b210fde67e588b2593066c35032b6306517ed175a802a51db474a893566b4`
 
-Browse all versions on **[GitHub Releases](https://github.com/parththakkarpn/elnor/releases/latest)**.
+Browse all versions on **[GitHub Releases](https://github.com/parththakkarpn/elnor/releases/latest)** or read the **[Elnor v1.0.0 User Manual (PDF)](docs/Elnor_User_Manual.pdf)**.
 
 ---
 
@@ -110,7 +111,7 @@ Browse all versions on **[GitHub Releases](https://github.com/parththakkarpn/eln
 ├── desktop/        # Hardened Electron desktop shell, splash screen & electron-builder config (.dmg / .exe)
 ├── scripts/        # Local developer launch scripts (start.sh / start.bat)
 ├── installers/     # Direct desktop installer download links & release packaging instructions
-├── docs/           # Retina screenshots (docs/screenshots/) & 60fps MP4/GIF demos (docs/media/)
+├── docs/           # User Manual PDF (Elnor_User_Manual.pdf), screenshots (docs/screenshots/) & demos (docs/media/)
 ├── SECURITY.md     # Forensic security architecture & threat model
 └── LICENSE         # MIT License
 ```
