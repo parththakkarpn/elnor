@@ -1,0 +1,144 @@
+name: Release Elnor Desktop Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS (.dmg)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies (Metal GGUF wheel)
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install --upgrade pip
+          backend/.venv/bin/pip install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/metal --only-binary=llama-cpp-python "llama-cpp-python==0.3.38"
+          backend/.venv/bin/pip install -r backend/requirements.txt pyinstaller
+
+      - name: Run backend pytest verification
+        run: backend/.venv/bin/pytest -v backend/tests/test_core.py backend/tests/test_exporters.py
+
+      - name: Build PyInstaller elnor-engine sidecar
+        run: backend/.venv/bin/python backend/build_engine.py
+
+      - name: Build frontend bundle
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
+
+      - name: Package macOS arm64 DMG
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist:mac
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: elnor-macos-dmg
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.blockmap
+
+  build-windows:
+    name: Build Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies (CPU GGUF wheel)
+        shell: pwsh
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/Scripts/python.exe -m pip install --upgrade pip
+          backend/.venv/Scripts/pip.exe install --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --only-binary=llama-cpp-python "llama-cpp-python==0.3.38"
+          backend/.venv/Scripts/pip.exe install -r backend/requirements.txt pyinstaller
+
+      - name: Verify icon.ico exists
+        shell: pwsh
+        run: |
+          if (!(Test-Path "desktop/build/icon.ico")) {
+            backend/.venv/Scripts/python.exe -c "from PIL import Image; Image.open('desktop/build/icon.png').save('desktop/build/icon.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+          }
+
+      - name: Run backend pytest verification
+        shell: pwsh
+        run: backend/.venv/Scripts/pytest.exe -v backend/tests/test_core.py backend/tests/test_exporters.py
+
+      - name: Build PyInstaller elnor-engine.exe sidecar
+        shell: pwsh
+        run: backend/.venv/Scripts/python.exe backend/build_engine.py
+
+      - name: Build frontend bundle
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
+
+      - name: Package Windows x64 NSIS Installer
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist:win
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: elnor-windows-exe
+          path: |
+            desktop/dist/*.exe
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS DMG artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: elnor-macos-dmg
+          path: artifacts
+
+      - name: Download Windows EXE artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: elnor-windows-exe
+          path: artifacts
+
+      - name: Create GitHub Release & upload installers
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*
